@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Master Plan — Command Center
 
-## Getting Started
+Personal broad-control board for Watcharin Kaewmoung's 9 ventures + life.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Turbopack) + React 19
+- TypeScript
+- Tailwind CSS 4
+- Prisma 7 + `@prisma/adapter-better-sqlite3`
+- SQLite (local file at `prisma/dev.db`)
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm dlx prisma migrate dev          # apply migrations
+pnpm tsx prisma/seed.ts              # seed 9 companies
+pnpm dlx prisma studio               # visual DB editor
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Structure
 
-## Learn More
+```
+src/
+├── app/
+│   ├── page.tsx                      ← / = Board (9 companies)
+│   ├── companies/[slug]/page.tsx     ← company detail + Kanban
+│   ├── actions.ts                    ← server actions (CRUD)
+│   ├── layout.tsx
+│   └── globals.css
+├── components/
+│   ├── StatusDot.tsx                 ← click to cycle green/yellow/red
+│   ├── AddTaskForm.tsx
+│   ├── TaskItem.tsx                  ← toggle / move / delete
+│   ├── AddDecisionForm.tsx
+│   └── DecisionItem.tsx
+├── lib/
+│   ├── prisma.ts                     ← singleton client
+│   └── utils.ts                      ← cn, ISO-week, color maps
+└── generated/prisma/                 ← Prisma client (generated)
 
-To learn more about Next.js, take a look at the following resources:
+prisma/
+├── schema.prisma
+├── seed.ts
+└── dev.db                            ← SQLite file
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## V1 features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- ✅ Board view: 9 company cards grouped by Live / In Dev / Personal
+- ✅ Click card → detail page with Kanban
+- ✅ Add task inline per column
+- ✅ Check/uncheck task (moves to Done)
+- ✅ Move task → next column (hover shows arrow)
+- ✅ Delete task
+- ✅ Status dot cycle: green → yellow → red
+- ✅ Add/resolve/delete decisions
+- ✅ External links per company
 
-## Deploy on Vercel
+## V2 ideas (not built yet)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Drag-drop between columns
+- Weekly review form + history
+- Dashboard aggregate view (Top 3 across all companies)
+- Edit company fields inline (priority, role, KPI)
+- Import markdown from `Master plan/` Drive folder
+- Mobile PWA
+- Cloud DB (Turso) + deploy
+- Auth

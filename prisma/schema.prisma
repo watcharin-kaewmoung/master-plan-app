@@ -1,0 +1,95 @@
+// Master Plan — personal broad-control app
+// Schema: 9 companies + tasks + decisions + reviews
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Company {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  group       String     // "thunder" | "personal"
+  stage       String     // "live" | "dev" | "idea"
+  status      String     @default("green") // green | yellow | red
+  role        String?
+  priority    String?    // P0 | P1 | P2 | P3
+  kpi         String?
+  timePercent Int?
+  accountable String?
+  quarterGoal String?
+  snapshot    String?
+  website     String?
+  asanaUrl    String?
+  driveUrl    String?
+  position    Int        @default(0)
+  tasks       Task[]
+  decisions   Decision[]
+  links       Link[]
+  wins        Win[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  content     String
+  column      String    // focus | backlog | waiting | done
+  waitingOn   String?
+  position    Int       @default(0)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([companyId, column])
+}
+
+model Decision {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  content    String
+  deadline   DateTime?
+  resolved   Boolean   @default(false)
+  resolvedAt DateTime?
+  resolution String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([companyId, resolved])
+}
+
+model Link {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  label     String
+  url       String
+  position  Int     @default(0)
+}
+
+model Win {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  content   String
+  date      DateTime @default(now())
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  weekNumber String   @unique // e.g. "2026-W17"
+  weekStart  DateTime
+  weekEnd    DateTime
+  energy     Int?
+  content    String // JSON blob of review fields
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
